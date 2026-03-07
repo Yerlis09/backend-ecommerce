@@ -2,8 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { Result } from 'src/shared/results';
-import { type IDiscountCodeRepository } from '../../../products/domain/ports/discount-code.repository.port';
 import { DISCOUNT_CODE_REPOSITORY } from '../../../products/domain/entities/discount-code.entity';
+import { type IDiscountCodeRepository } from '../../../products/domain/ports/discount-code.repository.port';
 
 const WOMPI_MIN_AMOUNT_CENTS = 150_000; // $1,500 COP mínimo por transacción
 
@@ -65,7 +65,7 @@ export class AmountsCalculatorService {
     }
 
     const totalAmountInCents =
-      totalProductPriceInCents + baseFeeInCents + deliveryFeeInCents - discountAmountInCents;
+      totalProductPriceInCents - discountAmountInCents;
 
     if (totalAmountInCents < WOMPI_MIN_AMOUNT_CENTS) {
       return Result.fail(
@@ -78,8 +78,7 @@ export class AmountsCalculatorService {
     }
 
     this.logger.log(
-      `Montos — productos: ${totalProductPriceInCents}, base: ${baseFeeInCents}, ` +
-        `envío: ${deliveryFeeInCents}, descuento: ${discountAmountInCents}, total: ${totalAmountInCents}`,
+      `Montos — productos: ${totalProductPriceInCents}, descuento: ${discountAmountInCents}, total: ${totalAmountInCents}`,
     );
 
     return Result.ok({
